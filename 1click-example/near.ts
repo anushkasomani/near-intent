@@ -10,9 +10,14 @@ export async function getAccount(accountId: string, privateKey: string) {
   const signer = KeyPairSigner.fromSecretKey(privateKey as KeyPairString);
 
   // Create provider for RPC connection to NEAR Blockchain
-  const provider = new JsonRpcProvider({
-    url: 'https://rpc.mainnet.fastnear.com',
-  });
+  // Allow overriding RPC via env var, otherwise pick testnet/mainnet based on accountId
+  const rpcUrl = process.env.NEAR_RPC_URL
+    ? process.env.NEAR_RPC_URL
+    : accountId.includes('testnet')
+    ? 'https://rpc.testnet.near.org'
+    : 'https://rpc.mainnet.fastnear.com';
+
+  const provider = new JsonRpcProvider({ url: rpcUrl });
 
   // Instantiate NEAR account to perform actions on the blockchain
   const account = new Account(accountId, provider as Provider, signer);

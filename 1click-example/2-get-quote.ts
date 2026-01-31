@@ -13,8 +13,13 @@ import "dotenv/config";
 
 // Example Swap Configuration
 const isTest = true;  // set to true for quote estimation / testing, false for actual execution
-const senderAddress = process.env.SENDER_NEAR_ACCOUNT as string;  // Configure in .env
-const recipientAddress = '0x553e771500f2d7529079918F93d86C0a845B540b';  // Token swap recipient address on Arbitrum
+const senderAddress = process.env.SENDER_NEAR_ACCOUNT as string | undefined;  // Configure in .env
+// Validate required environment variables early to avoid sending invalid requests
+if (!senderAddress) {
+  console.error('Missing environment variable SENDER_NEAR_ACCOUNT. Set SENDER_NEAR_ACCOUNT in your .env to a NEAR account (e.g. alice.near) before running this script.');
+  process.exit(1);
+}
+const recipientAddress = '0x072Ecc90fA0Ac2292e760a57304A87Ad6c32bc89';  // Token swap recipient address on Arbitrum
 const originAsset = "nep141:wrap.near";  // Native $NEAR
 const destinationAsset = "nep141:arb-0x912ce59144191c1204e64559fe8253a0e49e6548.omft.near";  // Native $ARB
 const amount = NEAR.toUnits("0.5").toString();
